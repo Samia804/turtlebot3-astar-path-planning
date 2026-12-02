@@ -1,0 +1,29 @@
+<launch>
+  <!-- You may need to change your robot spawning position -->
+  <arg name="model" default="burger"/>
+  <arg name="x_pos" default="-2.353"/>
+  <arg name="y_pos" default="2.469"/>
+  <arg name="z_pos" default="0.0"/>
+
+  <!-- Launch Gazebo with your custom world -->
+  <arg name="world_name" default="$(find custom_gazebo_world)/worlds/maze_world2.world"/>
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(arg world_name)"/>
+    <arg name="paused" value="false"/>
+    <arg name="use_sim_time" value="true"/>
+  </include>
+
+  <!-- Load Turtlebot3 URDF -->
+  <param name="robot_description" command="$(find xacro)/xacro --inorder $(find turtlebot3_model)/urdf/turtlebot3_$(arg model).urdf.xacro" />
+
+  <!-- Spawn Turtlebot3 at specified position -->
+  <node pkg="gazebo_ros" type="spawn_model" name="spawn_urdf"
+        args="-urdf -model turtlebot3_$(arg model) -x $(arg x_pos) -y $(arg y_pos) -z $(arg z_pos) -param robot_description" />
+
+  <!-- Publish robot state -->
+  <node pkg="robot_state_publisher" type="robot_state_publisher" name="robot_state_publisher">
+    <param name="publish_frequency" type="double" value="50.0" />
+  </node>
+
+  <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher" />
+</launch>

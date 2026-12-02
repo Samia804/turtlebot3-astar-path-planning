@@ -1,0 +1,39 @@
+<launch>
+  <!-- Arguments -->
+  <arg name="model" default="burger"/>
+  <arg name="move_forward_only" default="false"/>
+  <arg name="map_file" default="$(find custom_gazebo_world)/maps/maze_world_map2.yaml"/>
+  <arg name="rviz_config_file" default="$(find path_planning)/rviz/maze_world.rviz"/>
+
+  <!-- RViz -->
+  <node pkg="rviz" type="rviz" name="rviz" args="-d $(arg rviz_config_file)" output="screen"/>  
+
+  <!-- Map server -->
+  <node pkg="map_server" name="map_server" type="map_server" args="$(arg map_file)">
+    <param name="frame_id" value="map"/>
+  </node>
+
+  <!-- AMCL for localization -->
+  <node pkg="amcl" type="amcl" name="amcl" output="screen">
+    <param name="odom_frame_id" value="odom"/>
+    <param name="base_frame_id" value="base_footprint"/>
+    <param name="global_frame_id" value="map"/>
+    <param name="update_min_d" value="0.2"/>
+    <param name="update_min_a" value="0.2"/>
+    <param name="use_map_topic" value="true"/>
+    <param name="transform_tolerance" value="1.0"/>
+    <!-- CRITICAL: Set initial pose to match Gazebo spawn position -->
+    <param name="initial_pose_x" value="-2.353"/>  <!-- Must match your spawn x -->
+    <param name="initial_pose_y" value="2.469"/>  <!-- Must match your spawn y -->
+    <param name="initial_pose_a" value="0.0"/>   <!-- Must match your spawn yaw -->
+  </node>
+
+  <!-- move_base -->
+  <include file="$(find path_planning)/launch/move_base.launch">
+    <arg name="model" value="$(arg model)"/>
+    <arg name="move_forward_only" value="$(arg move_forward_only)"/>
+  </include>
+
+  <!-- Path planning service -->
+  <node pkg="path_planning" name="path_planner" type="path_planning.py" output="screen"/> 
+</launch>
